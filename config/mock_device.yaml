@@ -1,0 +1,41 @@
+spec: "1.1"
+
+devices:
+  mock_psu:
+    eom:
+      TCPIP INSTR:
+        q: "\n"
+        r: "\n"
+    error: 'ERROR'
+
+    dialogues:
+      - q: "*IDN?"
+        r: "MockCorp,PSU-100,SN0001,1.0.0"
+
+      - q: "*RST"
+
+      - q: ":MEAS:VOLT?"
+        r: "{RANDOM(0.0, 12.0, 1):.3f}"
+
+      - q: "SYSTem:ERRor?"
+        r: '0,"No error"'
+
+      - q: "SYST:ERR?"
+        r: '0,"No error"'
+
+    properties:
+      voltage:
+        default: 0.0
+        getter:
+          q: ":SOUR:VOLT?"
+          r: "{:.3f}"
+        setter:
+          q: ":SOUR:VOLT {:.3f}"
+        specs:
+          min: 0.0
+          max: 30.0
+          type: float
+
+resources:
+  TCPIP0::localhost::inst0::INSTR:
+    device: mock_psu
